@@ -32,6 +32,34 @@ test.describe('Cart Journeys', () => {
       await inventory.expectCartEmpty();
     });
   });
+
+  test('continue shopping from cart should return to inventory', async ({ page }) => {
+    const inventory = new InventoryPage(page);
+    const cart = new CartPage(page);
+    const productName = 'Sauce Labs Backpack';
+
+    await test.step('Add product to cart', async () => {
+      await inventory.addProduct(productName);
+      await inventory.expectCartCount('1');
+    });
+
+    await test.step('Open cart', async () => {
+      await inventory.openCart();
+      await cart.expectProduct(productName);
+    });
+
+    await test.step('Click continue shopping', async () => {
+      await cart.continueShopping();
+    });
+
+    await test.step('Validate redirected to inventory page', async () => {
+      await expect(page).toHaveURL(/inventory/);
+    });
+
+    await test.step('Validate cart item still remains', async () => {
+      await inventory.expectCartCount('1');
+    });
+  });
 });
 
 test.describe('Cart Security', () => {

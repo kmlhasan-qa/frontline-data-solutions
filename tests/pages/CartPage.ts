@@ -36,4 +36,8 @@ export class CartPage {
   async finishCheckout() {
     await this.page.locator('[data-test="finish"]').click();
   }
+
+  async continueShopping() {
+    await this.page.locator('[data-test="continue-shopping"]').click();
+  }
 }
