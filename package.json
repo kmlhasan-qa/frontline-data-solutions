@@ -4,7 +4,7 @@
   "description": "Your assignment is to write automated test cases for an online shop to test the core functionality of the site.",
   "main": "index.js",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --headed",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report"
@@ -19,6 +19,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.61.1",
+    "@types/node": "^26.0.0",
     "typescript": "^6.0.3"
   }
 }
