@@ -50,7 +50,6 @@ test.describe('Online shop core journeys', () => {
       .toHaveText('Thank you for your order!');
   });
 
-
   test('product sorting filters work correctly', async ({ page }) => {
     const inventory = new InventoryPage(page);
 
@@ -82,5 +81,26 @@ test.describe('Online shop core journeys', () => {
     await page.selectOption('.product_sort_container', 'hilo');
     prices = await getProductPrices();
     expect(prices).toEqual([...prices].sort((a, b) => b - a));
+  });
+
+  test('should block access when session is invalid', async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+
+    await login(page);
+
+    await context.clearCookies();
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+
+    await page.goto('https://www.saucedemo.com/inventory.html');
+    await expect(page.locator('[data-test="login-button"]')).toBeVisible();
+
+    await page.goto('https://www.saucedemo.com/cart.html');
+    await expect(page.locator('[data-test="login-button"]')).toBeVisible();
+
+    await context.close();
   });
 });
