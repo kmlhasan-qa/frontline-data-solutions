@@ -30,4 +30,14 @@ export class InventoryPage {
   async expectCartCount(count: string) {
     await expect(this.cartBadge).toHaveText(count);
   }
+
+  // Handles "badge disappears when cart = 0"
+  async expectCartEmpty() {
+    await expect(this.cartBadge).toHaveCount(0);
+  }
+
+  // More robust alternative (recommended for flaky UI)
+  async expectCartBadgeHidden() {
+    await expect(this.cartBadge).toBeHidden();
+  }
 }

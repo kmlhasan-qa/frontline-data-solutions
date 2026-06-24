@@ -10,13 +10,13 @@ test.describe('Online shop core journeys', () => {
 
   test('inventory loads correctly', async ({ page }) => {
     const inventory = new InventoryPage(page);
+
     await inventory.expectLoaded();
   });
 
-  test('add and remove product from cart', async ({ page }) => {
+  test('add and remove product from cart updates counter', async ({ page }) => {
     const inventory = new InventoryPage(page);
     const cart = new CartPage(page);
-
     const productName = 'Sauce Labs Backpack';
 
     await inventory.addProduct(productName);
@@ -27,6 +27,8 @@ test.describe('Online shop core journeys', () => {
 
     await cart.removeProduct();
     await cart.expectEmpty();
+
+    await inventory.expectCartEmpty();
   });
 
   test('checkout flow', async ({ page }) => {
@@ -40,8 +42,8 @@ test.describe('Online shop core journeys', () => {
     await page.locator('[data-test="firstName"]').fill('QA');
     await page.locator('[data-test="lastName"]').fill('Automation');
     await page.locator('[data-test="postalCode"]').fill('12345');
-    await page.locator('[data-test="continue"]').click();
 
+    await page.locator('[data-test="continue"]').click();
     await page.locator('[data-test="finish"]').click();
 
     await test.expect(
