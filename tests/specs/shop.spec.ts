@@ -1,16 +1,11 @@
 import { test } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
-
-const USERNAME = process.env.SHOP_USERNAME ?? 'standard_user';
-const PASSWORD = process.env.SHOP_PASSWORD ?? 'secret_sauce';
+import { login } from '../../helpers/auth.helper';
 
 test.describe('Online shop core journeys', () => {
   test.beforeEach(async ({ page }) => {
-    const login = new LoginPage(page);
-    await login.goto();
-    await login.login(USERNAME, PASSWORD);
+    await login(page);
   });
 
   test('inventory loads correctly', async ({ page }) => {
