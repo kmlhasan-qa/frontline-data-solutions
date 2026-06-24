@@ -11,10 +11,14 @@ export class LoginPage {
     await this.page.goto('/');
   }
 
-  async login(user: string, pass: string) {
-    await this.username.fill(user);
-    await this.password.fill(pass);
+  async login(username: string, password: string) {
+    await this.username.fill(username);
+    await this.password.fill(password);
     await this.loginBtn.click();
+  }
+
+  async loginAndExpectSuccess(username: string, password: string) {
+    await this.login(username, password);
     await expect(this.page).toHaveURL(/.*inventory/);
   }
 }
