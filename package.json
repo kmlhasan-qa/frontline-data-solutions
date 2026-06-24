@@ -1,0 +1,24 @@
+{
+  "name": "qa-online-shop-enblxu",
+  "version": "1.0.0",
+  "description": "Your assignment is to write automated test cases for an online shop to test the core functionality of the site.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "http://frontline-dat-orrgyo@git.codesubmit.io/frontline-data-solutions/qa-online-shop-enblxu"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "typescript": "^6.0.3"
+  }
+}
