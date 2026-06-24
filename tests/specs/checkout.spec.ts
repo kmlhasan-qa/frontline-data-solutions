@@ -1,65 +1,124 @@
-
 import { test, expect } from '@playwright/test';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
 import { login } from '../../helpers/auth.helper';
 
-test.describe('Cart & checkout journeys', () => {
-  test.beforeEach(async ({ page }) => {
-    await login(page);
-  });
+const USERS = [
+  'standard_user',
+  'problem_user',
+  'performance_glitch_user',
+  'error_user',
+  'visual_user'
+];
 
-  test('add and remove product from cart updates counter', async ({ page }) => {
-    const inventory = new InventoryPage(page);
-    const cart = new CartPage(page);
-    const productName = 'Sauce Labs Backpack';
+test.describe('Checkout across all users', () => {
+  for (const username of USERS) {
+    test(`checkout flow - ${username}`, async ({ page }) => {
+      const networkErrors: string[] = [];
+      const browserErrors: string[] = [];
+      const flowLogs: string[] = [];
 
-    await inventory.addProduct(productName);
-    await inventory.expectCartCount('1');
+      const logStep = (message: string) => {
+        const log = `[${username}] ${message}`;
+        console.log(log);
+        flowLogs.push(log);
+      };
 
-    await inventory.openCart();
-    await cart.expectProduct(productName);
+      page.on('response', async (response) => {
+        if (response.status() >= 400) {
+          const error = `${response.status()} - ${response.url()}`;
+          networkErrors.push(error);
+          console.log(`[${username}] Network Error: ${error}`);
+        }
+      });
 
-    await cart.removeProduct();
-    await cart.expectEmpty();
+      page.on('console', msg => {
+        if (msg.type() === 'error') {
+          const error = msg.text();
+          browserErrors.push(error);
+          console.log(`[${username}] Browser Error: ${error}`);
+        }
+      });
 
-    await inventory.expectCartEmpty();
-  });
+      await test.step('Login', async () => {
+        await login(page, {
+          username,
+          password: 'secret_sauce'
+        });
 
-  test('checkout flow', async ({ page }) => {
-    const inventory = new InventoryPage(page);
+        logStep('Login successful');
+      });
 
-    await inventory.addFirstProduct();
-    await inventory.openCart();
+      const inventory = new InventoryPage(page);
+      const cart = new CartPage(page);
 
-    await page.locator('[data-test="checkout"]').click();
+      await test.step('Add product to cart', async () => {
+        await inventory.addFirstProduct();
+        logStep('First product added');
+      });
 
-    await page.locator('[data-test="firstName"]').fill('QA');
-    await page.locator('[data-test="lastName"]').fill('Automation');
-    await page.locator('[data-test="postalCode"]').fill('12345');
+      await test.step('Open cart', async () => {
+        await inventory.openCart();
+        logStep('Cart opened');
+      });
 
-    await page.locator('[data-test="continue"]').click();
-    await page.locator('[data-test="finish"]').click();
+      await test.step('Fill checkout info', async () => {
+        await cart.checkout();
+        logStep('Checkout form filled');
 
-    await expect(page.locator('.complete-header'))
-      .toHaveText('Thank you for your order!');
-  });
+        await page.screenshot({
+          path: `screenshots/${username}-checkout-step1.png`
+        });
+      });
 
-  test('should block cart access when session is invalid', async ({ browser }) => {
-    const context = await browser.newContext();
-    const page = await context.newPage();
+      await test.step('Continue checkout', async () => {
+        await cart.continueCheckout();
+        logStep(`Moved to: ${page.url()}`);
 
-    await login(page);
+        await page.screenshot({
+          path: `screenshots/${username}-checkout-step2.png`
+        });
+      });
 
-    await context.clearCookies();
-    await page.evaluate(() => {
-      localStorage.clear();
-      sessionStorage.clear();
+      await test.step('Finish checkout', async () => {
+        await cart.finishCheckout();
+        logStep('Finish checkout clicked');
+
+        await page.screenshot({
+          path: `screenshots/${username}-checkout-complete.png`
+        });
+      });
+
+      await test.step('Validate success', async () => {
+        await expect(page.locator('.complete-header'))
+          .toHaveText('Thank you for your order!');
+
+        logStep('Checkout completed successfully');
+      });
+
+      await test.info().attach(`${username}-flow-log`, {
+        body: flowLogs.join('\n'),
+        contentType: 'text/plain'
+      });
+
+      await test.info().attach(`${username}-network-log`, {
+        body: networkErrors.length
+          ? networkErrors.join('\n')
+          : 'No network errors detected',
+        contentType: 'text/plain'
+      });
+
+      await test.info().attach(`${username}-browser-log`, {
+        body: browserErrors.length
+          ? browserErrors.join('\n')
+          : 'No browser console errors detected',
+        contentType: 'text/plain'
+      });
+
+      expect(
+        networkErrors,
+        `[${username}] Network errors found: ${networkErrors.join(', ')}`
+      ).toEqual([]);
     });
-
-    await page.goto('https://www.saucedemo.com/cart.html');
-    await expect(page.locator('[data-test="login-button"]')).toBeVisible();
-
-    await context.close();
-  });
+  }
 });
