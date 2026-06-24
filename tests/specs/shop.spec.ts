@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
 import { login } from '../../helpers/auth.helper';
@@ -46,8 +46,41 @@ test.describe('Online shop core journeys', () => {
     await page.locator('[data-test="continue"]').click();
     await page.locator('[data-test="finish"]').click();
 
-    await test.expect(
-      page.locator('.complete-header')
-    ).toHaveText('Thank you for your order!');
+    await expect(page.locator('.complete-header'))
+      .toHaveText('Thank you for your order!');
+  });
+
+
+  test('product sorting filters work correctly', async ({ page }) => {
+    const inventory = new InventoryPage(page);
+
+    const getProductNames = async () => {
+      return await page.locator('.inventory_item_name').allTextContents();
+    };
+
+    const getProductPrices = async () => {
+      const prices = await page.locator('.inventory_item_price').allTextContents();
+      return prices.map(p => parseFloat(p.replace('$', '')));
+    };
+
+    // Name A → Z
+    await page.selectOption('.product_sort_container', 'az');
+    let names = await getProductNames();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+    // Name Z → A
+    await page.selectOption('.product_sort_container', 'za');
+    names = await getProductNames();
+    expect(names).toEqual([...names].sort((a, b) => b.localeCompare(a)));
+
+    // Price low → high
+    await page.selectOption('.product_sort_container', 'lohi');
+    let prices = await getProductPrices();
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+
+    // Price high → low
+    await page.selectOption('.product_sort_container', 'hilo');
+    prices = await getProductPrices();
+    expect(prices).toEqual([...prices].sort((a, b) => b - a));
   });
 });

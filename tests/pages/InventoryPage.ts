@@ -31,13 +31,24 @@ export class InventoryPage {
     await expect(this.cartBadge).toHaveText(count);
   }
 
-  // Handles "badge disappears when cart = 0"
   async expectCartEmpty() {
     await expect(this.cartBadge).toHaveCount(0);
   }
 
-  // More robust alternative (recommended for flaky UI)
   async expectCartBadgeHidden() {
     await expect(this.cartBadge).toBeHidden();
+  }
+
+  async getProductNames() {
+    return await this.page.locator('.inventory_item_name').allTextContents();
+  }
+
+  async getProductPrices() {
+    const prices = await this.page.locator('.inventory_item_price').allTextContents();
+    return prices.map(p => parseFloat(p.replace('$', '')));
+  }
+
+  async sortBy(value: 'az' | 'za' | 'lohi' | 'hilo') {
+    await this.page.selectOption('.product_sort_container', value);
   }
 }
