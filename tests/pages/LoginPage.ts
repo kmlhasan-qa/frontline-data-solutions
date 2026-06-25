@@ -1,24 +1,67 @@
 import { expect, type Page } from '@playwright/test';
 
+/**
+ * Page Object for Login page
+ *
+ * Covers:
+ * - Login actions
+ * - Login validation
+ */
 export class LoginPage {
   constructor(private page: Page) {}
 
-  private username = this.page.locator('[data-test="username"]');
-  private password = this.page.locator('[data-test="password"]');
-  private loginBtn = this.page.locator('[data-test="login-button"]');
+  /**
+   * Common selectors used in login page
+   */
+  private selectors = {
+    usernameInput: '[data-test="username"]',
+    passwordInput: '[data-test="password"]',
+    loginButton: '[data-test="login-button"]',
+    errorBanner: '[data-test="error"]'
+  };
 
+  /**
+   * Navigate to login page
+   */
   async goto() {
     await this.page.goto('/');
   }
 
+  /**
+   * Perform login action
+   */
   async login(username: string, password: string) {
-    await this.username.fill(username);
-    await this.password.fill(password);
-    await this.loginBtn.click();
+    await this.page
+      .locator(this.selectors.usernameInput)
+      .fill(username);
+
+    await this.page
+      .locator(this.selectors.passwordInput)
+      .fill(password);
+
+    await this.page
+      .locator(this.selectors.loginButton)
+      .click();
   }
 
-  async loginAndExpectSuccess(username: string, password: string) {
+  /**
+   * Login and validate successful redirect to inventory page
+   */
+  async loginAndExpectSuccess(
+    username: string,
+    password: string
+  ) {
     await this.login(username, password);
-    await expect(this.page).toHaveURL(/.*inventory/);
+
+    await expect(this.page).toHaveURL(/inventory/);
+  }
+
+  /**
+   * Get login error message
+   */
+  async getErrorMessage() {
+    return this.page
+      .locator(this.selectors.errorBanner)
+      .textContent();
   }
 }
