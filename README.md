@@ -41,3 +41,62 @@ Please organize, design, test and document your code as if it were going into pr
 **Have fun building!** 🚀
 
 The Frontline Data Solutions Team
+
+---
+
+## Playwright UI Automation (TypeScript)
+
+This repository now includes a Playwright + TypeScript UI automation suite for:
+
+- Site: https://qa-challenge.codesubmit.io
+- Default account:
+	- Username: `standard_user`
+	- Password: `secret_sauce`
+
+### Implemented Core Flows
+
+- Login succeeds and product inventory is displayed
+- Add product to cart and remove it
+- Complete checkout flow and verify order confirmation
+
+### Project Structure
+
+- `playwright.config.ts` - Playwright configuration
+- `tests/shop.spec.ts` - core end-to-end tests for standard user
+- `tsconfig.json` - TypeScript configuration
+
+### Run Tests
+
+1. Install dependencies
+
+```bash
+npm install
+```
+
+2. Install Playwright browser(s)
+
+```bash
+npx playwright install
+```
+
+3. Execute tests
+
+```bash
+npm test
+```
+
+Optional commands:
+
+```bash
+npm run test:headed
+npm run test:ui
+npm run report
+```
+
+### Credentials Override (Optional)
+
+Tests default to `standard_user` / `secret_sauce`, and can be overridden via environment variables:
+
+```bash
+SHOP_USERNAME=standard_user SHOP_PASSWORD=secret_sauce npm test
+```
