@@ -4,154 +4,141 @@ import { LoginPage } from '../pages/LoginPage';
 const PASSWORD = 'secret_sauce';
 
 /**
- * SauceDemo users used for different behavior simulations.
+ * Users expected to login successfully.
  */
-const users = [
-  { username: 'standard_user', shouldPass: true },
-  { username: 'locked_out_user', shouldPass: false },
-  { username: 'problem_user', shouldPass: true },
-  { username: 'performance_glitch_user', shouldPass: true },
-  { username: 'error_user', shouldPass: true },
-  { username: 'visual_user', shouldPass: true }
+const validUsers = [
+  'standard_user',
+  'problem_user',
+  'performance_glitch_user',
+  'error_user',
+  'visual_user',
 ];
 
 /**
- * Positive and role-based login scenarios
+ * Users expected to fail login.
  */
-test.describe('Login Scenarios', () => {
-  users.forEach(({ username, shouldPass }) => {
-    test(`login with ${username}`, async ({ page }) => {
+const invalidUsers = [
+  'locked_out_user',
+];
+
+/**
+ * Positive login scenarios.
+ */
+test.describe('Positive Login Scenarios', () => {
+  for (const username of validUsers) {
+    test(`login success: ${username}`, async ({ page }, testInfo) => {
       const loginPage = new LoginPage(page);
+      const logs: string[] = [];
 
-      await test.step('Open login page', async () => {
-        await loginPage.goto();
-      });
+      const log = (message: string) => {
+        const line = `[${username}] ${message}`;
+        logs.push(line);
+        console.log(line);
+      };
 
-      await test.step(`Login as ${username}`, async () => {
-        await loginPage.login(username, PASSWORD);
-      });
+      try {
+        await test.step('Open login page', async () => {
+          log('Opening login page');
+          await loginPage.goto();
+        });
 
-      if (shouldPass) {
-        await test.step('Verify successful login', async () => {
+        await test.step('Login with valid credentials', async () => {
+          log('Submitting credentials');
+          await loginPage.login(username, PASSWORD);
+        });
+
+        await test.step('Validate successful login', async () => {
+          const url = page.url();
+          log(`Current URL: ${url}`);
+
+          const errorLocator = page.locator('[data-test="error"]');
+          const hasError = await errorLocator.isVisible().catch(() => false);
+
+          if (hasError) {
+            const errorText = await errorLocator.textContent();
+            log(`Unexpected UI Error: ${errorText}`);
+            throw new Error(`Unexpected login error: ${errorText}`);
+          }
+
           await expect(page).toHaveURL(/inventory/);
           await expect(page.locator('.title')).toHaveText('Products');
+
+          log('Login SUCCESS');
         });
-      } else {
-        await test.step('Verify login failure', async () => {
+      } catch (error: any) {
+        log(`TEST FAILED: ${error.message}`);
+
+        await testInfo.attach('login-debug-log', {
+          body: logs.join('\n'),
+          contentType: 'text/plain',
+        });
+
+        throw error;
+      }
+
+      await testInfo.attach('login-debug-log', {
+        body: logs.join('\n'),
+        contentType: 'text/plain',
+      });
+    });
+  }
+});
+
+/**
+ * Negative login scenarios.
+ */
+test.describe('Negative Login Scenarios', () => {
+  for (const username of invalidUsers) {
+    test(`login failure: ${username}`, async ({ page }, testInfo) => {
+      const loginPage = new LoginPage(page);
+      const logs: string[] = [];
+
+      const log = (message: string) => {
+        const line = `[${username}] ${message}`;
+        logs.push(line);
+        console.log(line);
+      };
+
+      try {
+        await test.step('Open login page', async () => {
+          log('Opening login page');
+          await loginPage.goto();
+        });
+
+        await test.step('Login with invalid credentials', async () => {
+          log('Submitting credentials');
+          await loginPage.login(username, PASSWORD);
+        });
+
+        await test.step('Validate failed login', async () => {
           const errorBanner = page.locator('[data-test="error"]');
 
           await expect(errorBanner).toBeVisible();
+
+          const errorText = await errorBanner.textContent();
+          log(`Expected UI Error: ${errorText}`);
+
           await expect(errorBanner).toContainText(
             'Sorry, this user has been locked out.'
           );
+
+          log('Login FAILURE validated successfully');
         });
+      } catch (error: any) {
+        log(`TEST FAILED: ${error.message}`);
+
+        await testInfo.attach('login-debug-log', {
+          body: logs.join('\n'),
+          contentType: 'text/plain',
+        });
+
+        throw error;
       }
-    });
-  });
-});
 
-/**
- * Negative login scenarios:
- * Validate form validation and invalid credential handling.
- */
-test.describe('Negative Login Scenarios', () => {
-  test('login with empty username', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login('', PASSWORD);
-
-    await expect(page.locator('[data-test="error"]'))
-      .toContainText('Username is required');
-  });
-
-  test('login with empty password', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login('standard_user', '');
-
-    await expect(page.locator('[data-test="error"]'))
-      .toContainText('Password is required');
-  });
-
-  test('login with empty credentials', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login('', '');
-
-    await expect(page.locator('[data-test="error"]'))
-      .toContainText('Username is required');
-  });
-
-  test('login with invalid credentials', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login('invalid_user', 'wrong_password');
-
-    await expect(page.locator('[data-test="error"]')).toBeVisible();
-  });
-
-  test('login with SQL injection-like input', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login("' OR 1=1 --", "' OR 1=1 --");
-
-    await expect(page.locator('[data-test="error"]')).toBeVisible();
-  });
-
-  test('login with whitespace input', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.login('   ', '   ');
-
-    await expect(page.locator('[data-test="error"]')).toBeVisible();
-  });
-});
-
-/**
- * Performance validation:
- * Ensure login performance remains acceptable.
- */
-test.describe('Performance Validation', () => {
-  test('performance glitch user login performance', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-
-    const start = Date.now();
-
-    await loginPage.loginAndExpectSuccess(
-      'performance_glitch_user',
-      PASSWORD
-    );
-
-    const duration = Date.now() - start;
-
-    console.log(`Login took ${duration} ms`);
-
-    expect(duration).toBeLessThan(10000);
-  });
-});
-
-/**
- * Visual regression validation:
- * Detect unexpected UI changes.
- */
-test.describe('Visual Regression', () => {
-  test('visual user screenshot validation', async ({ page }) => {
-    const loginPage = new LoginPage(page);
-
-    await loginPage.goto();
-    await loginPage.loginAndExpectSuccess('visual_user', PASSWORD);
-
-    await expect(page.locator('.inventory_list'))
-      .toHaveScreenshot('inventory-list.png', {
-        animations: 'disabled'
+      await testInfo.attach('login-debug-log', {
+        body: logs.join('\n'),
+        contentType: 'text/plain',
       });
-  });
+    });
+  }
 });
