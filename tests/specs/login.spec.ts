@@ -24,7 +24,7 @@ const invalidUsers = [
 /**
  * Positive login scenarios.
  */
-test.describe('Positive Login Scenarios', () => {
+test.describe('TC-001 Positive Login Scenarios', () => {
   for (const username of validUsers) {
     test(`login success: ${username}`, async ({ page }, testInfo) => {
       const loginPage = new LoginPage(page);
@@ -87,7 +87,7 @@ test.describe('Positive Login Scenarios', () => {
 /**
  * Negative login scenarios.
  */
-test.describe('Negative Login Scenarios', () => {
+test.describe('TC-002 Negative Login Scenarios', () => {
   for (const username of invalidUsers) {
     test(`login failure: ${username}`, async ({ page }, testInfo) => {
       const loginPage = new LoginPage(page);

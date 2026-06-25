@@ -47,7 +47,7 @@ function setupMonitoring(
   });
 }
 
-test.describe('Checkout across all users', () => {
+test.describe('TC-007 Checkout across all users', () => {
   for (const username of USERS) {
     test(`checkout flow - ${username}`, async ({ page }) => {
       const networkErrors: string[] = [];

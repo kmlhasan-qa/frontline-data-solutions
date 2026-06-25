@@ -6,7 +6,7 @@ import { login, logout } from '../../helpers/auth.helper';
  * Session isolation scenarios:
  * Ensure one user's session data does not leak into another user's session.
  */
-test.describe('Session Isolation', () => {
+test.describe('TC-008 Session Isolation', () => {
   test('cart state should not persist across different user sessions', async ({ page }) => {
     const inventory = new InventoryPage(page);
 

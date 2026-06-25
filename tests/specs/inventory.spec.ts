@@ -7,7 +7,7 @@ import { login } from '../../helpers/auth.helper';
  * - Inventory page load validation
  * - Product sorting validation
  */
-test.describe('Inventory Journeys', () => {
+test.describe('TC-003 Inventory Journeys', () => {
   test.beforeEach(async ({ page }) => {
     // Login before every inventory-related test
     await login(page);
@@ -94,7 +94,7 @@ test.describe('Inventory Journeys', () => {
  * Security scenario:
  * Ensure inventory page cannot be accessed with invalid session.
  */
-test.describe('Inventory Security', () => {
+test.describe('TC-004 Inventory Security', () => {
   test('user should be blocked from accessing inventory with invalid session', async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();

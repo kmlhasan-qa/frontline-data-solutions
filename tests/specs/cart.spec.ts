@@ -8,7 +8,7 @@ import { login } from '../../helpers/auth.helper';
  * - Add/remove item
  * - Continue shopping navigation
  */
-test.describe('Cart Journeys', () => {
+test.describe('TC-005 Cart Journeys', () => {
   test.beforeEach(async ({ page }) => {
     // Login before every cart test
     await login(page);
@@ -80,7 +80,7 @@ test.describe('Cart Journeys', () => {
 /**
  * Security / session validation scenarios
  */
-test.describe('Cart Security', () => {
+test.describe('TC-006 Cart Security', () => {
   test('user should be blocked from accessing cart with invalid session', async ({ browser }) => {
     const context = await browser.newContext();
     const page = await context.newPage();
